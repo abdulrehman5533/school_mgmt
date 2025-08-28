@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Feedback</h2>
+<p class="text-muted">If logged in, your feedback will be linked to your account. Otherwise, you may leave your name or stay anonymous.</p>
+<form method="post" class="row g-3">
+  <div class="col-md-6"><input name="name" class="form-control" placeholder="Your name (optional)"></div>
+  <div class="col-12"><textarea name="message" class="form-control" rows="4" placeholder="Your feedback" required></textarea></div>
+  <div class="col-12"><button class="btn btn-primary">Submit</button></div>
+</form>
+{% endblock %}

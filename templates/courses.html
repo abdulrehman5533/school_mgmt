@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Courses</h2>
+<form method="post" class="row g-3 mb-4">
+  <div class="col-md-6"><input name="title" class="form-control" placeholder="Title" required></div>
+  <div class="col-md-6"><input name="description" class="form-control" placeholder="Description (optional)"></div>
+  <div class="col-12"><button class="btn btn-success">Add Course</button></div>
+</form>
+<table class="table table-striped">
+  <thead><tr><th>ID</th><th>Title</th><th>Description</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for c in courses %}
+    <tr>
+      <td>{{ c.id }}</td><td>{{ c.title }}</td><td>{{ c.description }}</td>
+      <td>
+        <form method="post" action="{{ url_for('delete_course', item_id=c.id) }}" onsubmit="return confirm('Delete course?');">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

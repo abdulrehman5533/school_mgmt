@@ -1,0 +1,198 @@
+<!-- user_dashboard.html -->
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid py-4">
+    <h2 class="mb-4">Welcome, {{ session.get('username') }}</h2>
+    
+    <!-- User Stats -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow-sm h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Attendance This Month</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ user_stats.attendance_percentage }}%</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-calendar-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow-sm h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Leaves Taken</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ user_stats.leaves_taken }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-clock-history fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow-sm h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Pending Leaves</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ user_stats.pending_leaves }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-hourglass-split fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow-sm h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Upcoming Events</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ user_stats.upcoming_events }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-calendar-event fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Chart -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Monthly Attendance Overview</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-bar">
+                        <canvas id="attendanceChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <a href="{{ url_for('attendance') }}" class="btn btn-primary btn-block mb-3">
+                        <i class="bi bi-calendar-check me-1"></i> View Attendance
+                    </a>
+                    <a href="{{ url_for('leave') }}" class="btn btn-success btn-block mb-3">
+                        <i class="bi bi-plus-circle me-1"></i> Apply for Leave
+                    </a>
+                    <a href="#" class="btn btn-info btn-block mb-3">
+                        <i class="bi bi-journal me-1"></i> View Performance
+                    </a>
+                    <a href="#" class="btn btn-warning btn-block">
+                        <i class="bi bi-clock-history me-1"></i> Check Schedule
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Recent Attendance</h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        {% for record in recent_attendance %}
+                        <div class="list-group-item d-flex align-items-center">
+                            <div class="mr-3">
+                                <div class="icon-circle bg-{{ 'success' if record.status == 'present' else 'danger' if record.status == 'absent' else 'warning' }}">
+                                    <i class="bi bi-{{ 'check' if record.status == 'present' else 'x' if record.status == 'absent' else 'clock' }} text-white"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="small text-gray-500">{{ record.date }}</div>
+                                <span class="font-weight-bold text-capitalize">{{ record.status }}</span>
+                                {% if record.remarks %}
+                                <div class="small text-muted">Remarks: {{ record.remarks }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Leave Status</h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        {% for leave in recent_leaves %}
+                        <div class="list-group-item d-flex align-items-center">
+                            <div class="mr-3">
+                                <div class="icon-circle bg-{{ 'success' if leave.status == 'approved' else 'danger' if leave.status == 'rejected' else 'warning' }}">
+                                    <i class="bi bi-{{ 'check' if leave.status == 'approved' else 'x' if leave.status == 'rejected' else 'clock' }} text-white"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="small text-gray-500">{{ leave.start_date }} to {{ leave.end_date }}</div>
+                                <span class="font-weight-bold text-capitalize">{{ leave.leave_type }} leave</span>
+                                <div class="small text-muted">Status: 
+                                    <span class="badge bg-{{ 'success' if leave.status == 'approved' else 'danger' if leave.status == 'rejected' else 'warning' }}">
+                                        {{ leave.status }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Attendance chart
+    var ctx = document.getElementById('attendanceChart').getContext('2d');
+    var chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ attendance_labels|tojson }},
+            datasets: [{
+                label: 'Attendance Days',
+                data: {{ attendance_data|tojson }},
+                backgroundColor: 'rgba(78, 115, 223, 0.7)',
+                borderColor: 'rgba(78, 115, 223, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
